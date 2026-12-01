@@ -1,0 +1,29 @@
+name: Publicar post do dia
+
+on:
+  schedule:
+    - cron: "0 14 * * *"   # 11:00 no horário de Brasília (UTC-3)
+  workflow_dispatch: {}     # permite rodar manualmente pelo GitHub
+
+permissions:
+  contents: write
+
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Publicar o próximo post aprovado
+        env:
+          IG_SOFTWAREHOUSE_TOKEN: ${{ secrets.IG_SOFTWAREHOUSE_TOKEN }}
+          IG_SOFTWAREHOUSE_ID: ${{ secrets.IG_SOFTWAREHOUSE_ID }}
+        run: python3 scripts/publish_due.py
+      - name: Registrar o post como publicado
+        run: |
+          if [ -n "$(git status --porcelain posts)" ]; then
+            git config user.name "github-actions"
+            git config user.email "github-actions@users.noreply.github.com"
+            git add posts
+            git commit -m "Post publicado"
+            git push
+          fi
