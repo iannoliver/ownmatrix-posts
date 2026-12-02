@@ -1,7 +1,7 @@
 # ownmatrix-posts
 
 Fila de posts do @ownmatrix.io. Um GitHub Actions publica o próximo post
-aprovado todo dia às 11h (Brasília).
+aprovado toda quarta-feira às 8h (Brasília).
 
 ## Como funciona
 - Cada post é uma pasta `posts/AAAA-MM-DD-slug/` com `post.json` e `imagem.jpg`.
