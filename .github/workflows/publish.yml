@@ -2,7 +2,7 @@ name: Publicar post do dia
 
 on:
   schedule:
-    - cron: "0 14 * * *"   # 11:00 no horário de Brasília (UTC-3)
+    - cron: "0 11 * * 3"    # toda quarta, 08:00 no horário de Brasília (UTC-3)
   workflow_dispatch: {}     # permite rodar manualmente pelo GitHub
 
 permissions:
