@@ -3,7 +3,9 @@
 
 Cada post é uma pasta posts/AAAA-MM-DD-slug/ com:
   post.json  -> {"date": "2026-12-02", "status": "approved", "caption": "...", "image": "imagem.jpg"}
+                (Reel: troque "image" por "video": "video.mp4"; "cover": "capa.jpg" é opcional)
   imagem.jpg -> JPEG (a API do Instagram só aceita JPEG)
+  video.mp4  -> MP4 H.264, vertical 9:16, até 90 s (Reel)
 
 status: draft (não publica) | approved (publica quando a data chegar) | published
 Publica no máximo UM post por execução. Com --dry-run só mostra o que faria.
@@ -42,13 +44,22 @@ def main():
     name, path, meta = due[0]
     repo = os.environ.get("GITHUB_REPOSITORY", "USUARIO/REPO")
     branch = os.environ.get("GITHUB_REF_NAME", "main")
-    url = f"https://raw.githubusercontent.com/{repo}/{branch}/posts/{name}/{meta['image']}"
-    print(f"Post escolhido: {name}\nImagem: {url}")
+    base = f"https://raw.githubusercontent.com/{repo}/{branch}/posts/{name}/"
+    if meta.get("video"):
+        media = ["--video", base + meta["video"]]
+        if meta.get("cover"):
+            media += ["--cover", base + meta["cover"]]
+        print(f"Post escolhido: {name}\nReel: {media[1]}")
+    elif meta.get("image"):
+        media = ["--image", base + meta["image"]]
+        print(f"Post escolhido: {name}\nImagem: {media[1]}")
+    else:
+        sys.exit(f"{name}: post.json precisa de \"image\" ou \"video\".")
     if dry:
         print("(dry-run) nada foi publicado.")
         return
     cmd = [sys.executable, os.path.join(ROOT, "scripts", "ig_post.py"), BRAND,
-           "--image", url, "--caption", meta["caption"]]
+           *media, "--caption", meta["caption"]]
     res = subprocess.run(cmd, capture_output=True, text=True)
     print(res.stdout)
     if res.returncode != 0:

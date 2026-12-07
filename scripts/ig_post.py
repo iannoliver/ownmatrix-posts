@@ -8,7 +8,7 @@ Configuração (variáveis de ambiente, uma dupla por marca):
 Uso:
   python3 ig_post.py academia --image https://.../foto.jpg --caption "Texto"
   python3 ig_post.py softwarehouse --images https://a.jpg https://b.jpg --caption "Carrossel"
-  python3 ig_post.py academia --video https://.../video.mp4 --caption "Reel"
+  python3 ig_post.py academia --video https://.../video.mp4 [--cover https://.../capa.jpg] --caption "Reel"
   python3 ig_post.py academia --refresh        # só para tokens do login do Instagram (60 dias)
 
 Observação: a API exige que a mídia esteja em uma URL pública (https).
@@ -59,6 +59,7 @@ def main():
     p.add_argument("--image")
     p.add_argument("--images", nargs="+")
     p.add_argument("--video")
+    p.add_argument("--cover", help="URL da capa do Reel (opcional)")
     p.add_argument("--caption", default="")
     p.add_argument("--refresh", action="store_true")
     a = p.parse_args()
@@ -84,8 +85,9 @@ def main():
         container = create(ig_id, token, media_type="CAROUSEL",
                            children=",".join(kids), caption=a.caption)
     elif a.video:
-        container = create(ig_id, token, media_type="REELS",
-                           video_url=a.video, caption=a.caption)
+        extra = {"cover_url": a.cover} if a.cover else {}
+        container = create(ig_id, token, media_type="REELS", video_url=a.video,
+                           caption=a.caption, share_to_feed="true", **extra)
     elif a.image:
         container = create(ig_id, token, image_url=a.image, caption=a.caption)
     else:
